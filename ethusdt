@@ -1,0 +1,22 @@
+export default {
+  async fetch(request, env, ctx) {
+    try {
+      if (request.url.endsWith("/api/deposit") && request.method === "POST") {
+        const body = await request.json()
+        const allowedToken = "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+        if (!body.tokenAddress || body.tokenAddress.toLowerCase() !== allowedToken.toLowerCase()) {
+          return new Response(JSON.stringify({ error: "Invalid token" }), {
+            status: 400,
+            headers: { "Content-Type": "application/json" }
+          })
+        }
+      }
+      return fetch(request)
+    } catch (err) {
+      return new Response(JSON.stringify({ error: "Worker error", message: err.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" }
+      })
+    }
+  }
+}
